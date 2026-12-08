@@ -94,6 +94,200 @@ articles:
   - id: ref11
     bwb_id: BWBR0018451
     artikel: '4'
+  machine_readable:
+    endpoint: is_verzekerde
+    markings:
+    - about: het bereik van de begripsbepalingen over de daarop berustende bepalingen
+      reason: 'De begrippen van dit artikel beheersen ook het woordgebruik van elke regeling die op deze wet berust, zonder dat die regeling ernaar verwijst. Het model kent alleen de omgekeerde richting: een document leest een ander document via een source-binding die het zelf schrijft. Een bereik dat geldt zonder dat de andere kant het aanroept, heeft geen veld en geen bewerking.'
+      resolution: model
+      resolved_by: Een vorm waarin de begripsbepalingen van een wet in bereik komen bij het uitvoeren van een regeling die op die wet berust, afgeleid uit de legal_basis die de regeling zelf declareert.
+      target: []
+      legal_text_excerpt: In deze wet en de daarop berustende bepalingen wordt, tenzij anders is geregeld, verstaan onder
+      accepted: false
+    - about: de hoogte van de zorgtoeslag als afhankelijk van de draagkracht op basis van het inkomen en het vermogen
+      reason: Het lid stelt een algemene afhankelijkheid vast zonder zelf een bedrag of een berekening te geven; de concrete uitwerking staat in artikel 2 (inkomen) en artikel 3 (vermogen). Het model kent alleen concrete berekeningen en vergelijkingen, geen algemene afhankelijkheidsrelatie tussen de hoogte van een aanspraak en de draagkracht.
+      resolution: model
+      resolved_by: Een vorm waarin een algemene afhankelijkheid van de hoogte van een aanspraak van de draagkracht kan worden vastgelegd, zodat de concrete berekeningen in latere artikelen daarop kunnen terugvallen.
+      target: []
+      legal_text_excerpt: De hoogte van de zorgtoeslag is afhankelijk van de draagkracht op basis van het inkomen en het vermogen.
+      accepted: false
+    definitions:
+      zorgverzekering:
+        value: de schadeverzekering, bedoeld in artikel 1, onder d, van de Zorgverzekeringswet
+        type: string
+        description: 'Onderdeel b. Begripsbepaling door verwijzing: waar deze wet "zorgverzekering" gebruikt, geldt het begrip van de Zorgverzekeringswet. De bepaling stelt zelf geen waarde vast.'
+      premie:
+        value: een premie als bedoeld in afdeling 3.3.1 van de Zorgverzekeringswet
+        type: string
+        description: Onderdeel d. Begripsbepaling door verwijzing naar afdeling 3.3.1 van de Zorgverzekeringswet.
+      zorgtoeslag:
+        value: een tegemoetkoming in een premie dan wel in een bestuursrechtelijke premie als bedoeld in artikel 18d of 18e van de Zorgverzekeringswet en in het verplicht eigen risico, bedoeld in artikel 19 van de Zorgverzekeringswet
+        type: string
+        description: Onderdeel e. Begripsbepaling door verwijzing naar de Zorgverzekeringswet.
+      standaardpremie:
+        value: het op grond van artikel 4 vastgestelde bedrag
+        type: string
+        description: 'Onderdeel g. Naamgeving: "de standaardpremie" is het bedrag dat op grond van artikel 4 wordt vastgesteld. Artikel 4 produceert dit bedrag; dit artikel stelt het niet zelf vast en kent daarvoor geen eigen berekening.'
+      normpremie:
+        value: de aan de hand van het drempelinkomen en het toetsingsinkomen van de verzekerde berekende premie voor een zorgverzekering in het berekeningsjaar
+        type: string
+        description: 'Onderdeel h. Naamgeving: "de normpremie" is de premie die aan de hand van het drempelinkomen en het toetsingsinkomen wordt berekend. Artikel 2 produceert dit bedrag.'
+    execution:
+      parameters:
+      - name: bsn
+        type: string
+        required: true
+        description: Burgerservicenummer van de verzekerde
+      - name: peildatum
+        type: date
+        required: true
+        description: Datum waarop wordt bepaald of de persoon verzekerde is
+      - name: geboortedatum
+        type: date
+        required: true
+        description: Geboortedatum van de verzekerde
+      - name: berekeningsjaar
+        type: number
+        required: true
+        description: Het berekeningsjaar waarvoor het drempelinkomen wordt bepaald
+        temporal:
+          type: period
+          period_type: year
+      input:
+      - name: is_verzekerde_zorgverzekeringswet
+        type: boolean
+        description: 'Onderdeel c, eerste categorie: de persoon, bedoeld in artikel 1, onder f, van de Zorgverzekeringswet'
+        source:
+          regulation: zorgverzekeringswet
+          output: is_verzekerde
+          parameters:
+            bsn: $bsn
+      - name: is_bijdrage_verschuldigd
+        type: boolean
+        description: 'Onderdeel c, tweede categorie: de persoon die een bijdrage als bedoeld in artikel 68b, vijfde lid, van de Zorgverzekeringswet verschuldigd is'
+        source:
+          regulation: zorgverzekeringswet
+          output: is_bijdrage_verschuldigd
+          parameters:
+            bsn: $bsn
+      - name: is_persoon_als_bedoeld_in_artikel_69
+        type: boolean
+        description: 'Onderdeel c, derde categorie: de persoon, bedoeld in artikel 69 van de Zorgverzekeringswet'
+        source:
+          regulation: zorgverzekeringswet
+          output: is_persoon_als_bedoeld_in_artikel_69
+          parameters:
+            bsn: $bsn
+      - name: rechten_uit_zorgverzekering_opgeschort
+        type: boolean
+        description: 'Onderdeel c, uitzondering: de verzekerde, bedoeld in artikel 24, eerste of derde lid, van de Zorgverzekeringswet'
+        source:
+          regulation: zorgverzekeringswet
+          output: rechten_uit_zorgverzekering_opgeschort
+          parameters:
+            bsn: $bsn
+      - name: minimumloon_per_maand
+        type: amount
+        type_spec:
+          unit: eurocent
+        description: 'Onderdeel f: het voor de maand januari van het berekeningsjaar geldende bedrag per maand, bedoeld in artikel 8, eerste lid, onderdeel b, van de Wet minimumloon en minimumvakantiebijslag.'
+        source:
+          regulation: wet_minimumloon_en_minimumvakantiebijslag
+          output: minimumloon_per_maand
+          parameters:
+            berekeningsjaar: $berekeningsjaar
+      output:
+      - name: onze_minister
+        type: string
+        description: 'Onderdeel a: Onze Minister van Volksgezondheid, Welzijn en Sport'
+      - name: drempelinkomen
+        type: amount
+        type_spec:
+          unit: eurocent
+        description: 'Onderdeel f: 108% van het twaalfvoud van het bedrag per maand, bedoeld in artikel 8, eerste lid, onderdeel b, van de Wet minimumloon en minimumvakantiebijslag'
+        temporal:
+          type: period
+          period_type: year
+      - name: achttiende_verjaardag
+        type: date
+      - name: eerste_dag_kalendermaand_verzekerde
+        type: date
+      - name: is_verzekerde
+        type: boolean
+        description: 'Onderdeel c: of de persoon verzekerde is in de zin van deze wet'
+      actions:
+      - output: onze_minister
+        value: Onze Minister van Volksgezondheid, Welzijn en Sport
+        legal_basis:
+          law: Wet op de zorgtoeslag
+          bwb_id: BWBR0018451
+          article: '1'
+          paragraph: '1'
+          explanation: Onderdeel a wijst Onze Minister aan. De aanhef laat toe dat een andere regeling dit begrip opzijzet ("tenzij anders is geregeld"); die verdringing wordt door die regeling zelf als override verklaard en niet hier.
+      - output: drempelinkomen
+        value:
+          operation: MULTIPLY
+          values:
+          - 1.08
+          - 12
+          - $minimumloon_per_maand
+        legal_basis:
+          law: Wet op de zorgtoeslag
+          bwb_id: BWBR0018451
+          article: '1'
+          paragraph: '1'
+          explanation: 'Onderdeel f: 108% van het twaalfvoud van het voor januari van het berekeningsjaar geldende bedrag per maand van de Wet minimumloon en minimumvakantiebijslag.'
+      - output: achttiende_verjaardag
+        value:
+          operation: DATE_ADD
+          date: $geboortedatum
+          years: 18
+        legal_basis:
+          law: Wet op de zorgtoeslag
+          bwb_id: BWBR0018451
+          article: '1'
+          paragraph: '1'
+          explanation: 'Onderdeel c: de maand waarin de persoon achttien jaar wordt, bepaald door de geboortedatum met achttien jaar te verhogen.'
+      - output: eerste_dag_kalendermaand_verzekerde
+        value:
+          operation: DATE_ADD
+          date:
+            operation: START_OF
+            date: $achttiende_verjaardag
+            in: month
+          months: 1
+        legal_basis:
+          law: Wet op de zorgtoeslag
+          bwb_id: BWBR0018451
+          article: '1'
+          paragraph: '1'
+          explanation: 'Onderdeel c: de verzekerdenstatus geldt vanaf de eerste dag van de kalendermaand volgende op de maand waarin hij achttien jaar wordt.'
+      - output: is_verzekerde
+        value:
+          operation: AND
+          conditions:
+          - operation: OR
+            conditions:
+            - operation: EQUALS
+              subject: $is_verzekerde_zorgverzekeringswet
+              value: true
+            - operation: EQUALS
+              subject: $is_bijdrage_verschuldigd
+              value: true
+            - operation: EQUALS
+              subject: $is_persoon_als_bedoeld_in_artikel_69
+              value: true
+          - operation: GREATER_THAN_OR_EQUAL
+            subject: $peildatum
+            value: $eerste_dag_kalendermaand_verzekerde
+          - operation: NOT
+            value: $rechten_uit_zorgverzekering_opgeschort
+        legal_basis:
+          law: Wet op de zorgtoeslag
+          bwb_id: BWBR0018451
+          article: '1'
+          paragraph: '1'
+          explanation: 'Onderdeel c: verzekerde is de persoon uit een van de drie in de Zorgverzekeringswet bedoelde categorieën, vanaf de eerste dag van de kalendermaand volgende op de maand waarin hij achttien jaar wordt, met uitzondering van de verzekerde, bedoeld in artikel 24, eerste of derde lid, van die wet.'
 - number: '2'
   text: |-
     1 Indien de normpremie voor een verzekerde in het berekeningsjaar minder bedraagt dan de standaardpremie in dat jaar, heeft de verzekerde aanspraak op een zorgtoeslag ter grootte van dat verschil. Voor een verzekerde met een partner wordt daarbij tweemaal de standaardpremie in aanmerking genomen; in dat geval worden de verzekerde en zijn partner voor de toepassing van deze wet geacht gezamenlijk één aanspraak te hebben.
